@@ -1,9 +1,18 @@
+import { existsSync } from 'node:fs'
 import { cp, mkdir, readdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const source = resolve(process.argv[2] || resolve(repositoryRoot, '../work-peaple-server/proto'))
+
+function resolveContractSource(override) {
+  if (override) return resolve(override)
+  const preferred = resolve(repositoryRoot, '../work-people-server/proto')
+  const legacy = resolve(repositoryRoot, '../work-peaple-server/proto')
+  return existsSync(preferred) || !existsSync(legacy) ? preferred : legacy
+}
+
+const source = resolveContractSource(process.argv[2])
 const destination = resolve(repositoryRoot, 'proto')
 
 if (source === destination) throw new Error('Source and destination proto directories must differ.')
